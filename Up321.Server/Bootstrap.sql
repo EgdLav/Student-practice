@@ -2,8 +2,8 @@
 BEGIN;
 DO $$
 BEGIN
-    IF current_database() <> 'up321' OR current_setting('server_version_num')::int / 10000 <> 18 THEN
-        RAISE EXCEPTION 'Выберите PostgreSQL 18 → up321';
+    IF current_database() <> 'up321' OR current_setting('server_version_num')::int < 160000 THEN
+        RAISE EXCEPTION 'Выберите базу up321 на PostgreSQL 16 или новее';
     END IF;
 END $$;
 

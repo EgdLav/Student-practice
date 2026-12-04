@@ -8,7 +8,7 @@ $healthUrl = 'http://127.0.0.1:5269/api/health'
 function Test-Up321 {
     try {
         $health = Invoke-RestMethod $healthUrl -TimeoutSec 2
-        return $health.database -eq 'up321' -and $health.postgreSql -eq 18
+        return $health.database -eq 'up321' -and $health.postgreSql -ge 16
     }
     catch { return $false }
 }
@@ -30,7 +30,7 @@ try {
             Start-Sleep -Milliseconds 300
         }
         if (-not $ready) {
-            throw 'Сервер Up321 недоступен. Проверьте PostgreSQL 18, параметры подключения и порт API 5269. Для вывода ошибки запустите dotnet run --project Up321.Server.'
+            throw 'Сервер Up321 недоступен. Проверьте PostgreSQL, параметры подключения и порт API 5269. Для вывода ошибки запустите dotnet run --project Up321.Server.'
         }
     }
     Start-Process -FilePath $desktop -Wait

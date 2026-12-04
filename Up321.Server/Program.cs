@@ -9,7 +9,7 @@ var builder = WebApplication.CreateBuilder(args.Where(a => a != "--seed-demo").T
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true)
     .AddEnvironmentVariables();
 var connectionString = builder.Configuration.GetConnectionString("Up321")
-    ?? throw new InvalidOperationException("Не задано подключение к PostgreSQL 18 / up321.");
+    ?? throw new InvalidOperationException("Не задано подключение к базе up321 в PostgreSQL.");
 var database = new NpgsqlConnectionStringBuilder(connectionString);
 if (!string.Equals(database.Database, "up321", StringComparison.Ordinal))
     throw new InvalidOperationException("Приложение работает с базой up321.");
@@ -61,7 +61,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         PostgresException { SqlState: PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.InsufficientPrivilege } =>
             (503, "В базе up321 не подготовлены таблицы или права приложения."),
         BadHttpRequestException => (400, "Проверьте формат заполненных полей."),
-        NpgsqlException or TimeoutException => (503, "Нет соединения с PostgreSQL 18. Проверьте сервер и параметры подключения."),
+        NpgsqlException or TimeoutException => (503, "Нет соединения с PostgreSQL. Проверьте сервер и параметры подключения."),
         _ => (500, "Операцию завершить не удалось. Попробуйте снова.")
     };
     context.Response.StatusCode = status;
@@ -74,13 +74,16 @@ var api = app.MapGroup("/api");
 api.MapGet("/health", async (CancellationToken ct) =>
 {
     await using var check = dataSource.CreateCommand("""
-        SELECT current_setting('server_version_num')::int / 10000 = 18
-            AND to_regclass('public.exams') IS NOT NULL
-            AND to_regclass('up321_app.users') IS NOT NULL
+        SELECT CASE WHEN to_regclass('public.exams') IS NOT NULL
+                          AND to_regclass('up321_app.users') IS NOT NULL
+                    THEN current_setting('server_version_num')::int / 10000
+               END
         """);
-    return await check.ExecuteScalarAsync(ct) is true
-        ? Results.Ok(new { Database = database.Database, PostgreSql = 18 })
-        : Results.Json(new ApiError("Проверьте, что выбрана PostgreSQL 18 и база up321 подготовлена."), statusCode: 503);
+    if (await check.ExecuteScalarAsync(ct) is not int version)
+        return Results.Json(new ApiError("В базе up321 отсутствуют таблицы экзаменов или учётных записей. Проверьте восстановление бэкапа."), statusCode: 503);
+    if (version < 16)
+        return Results.Json(new ApiError("Для приложения требуется PostgreSQL 16 или новее."), statusCode: 503);
+    return Results.Ok(new { Database = database.Database, PostgreSql = version });
 });
 api.MapPost("/login", async (SignIn input, SchoolStore store, HttpContext context, CancellationToken ct) =>
 {
