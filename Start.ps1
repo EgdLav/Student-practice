@@ -1,8 +1,8 @@
 ﻿$ErrorActionPreference = 'Stop'
-$solution = Join-Path $PSScriptRoot 'Up321.slnx'
+$solution = Join-Path $PSScriptRoot 'Up321.sln'
 $serverDir = Join-Path $PSScriptRoot 'Up321.Server'
-$serverDll = Join-Path $serverDir 'bin/Debug/net10.0/Up321.Server.dll'
-$desktop = Join-Path $PSScriptRoot 'Up321.Desktop/bin/Debug/net10.0/Up321.Desktop.exe'
+$serverDll = Join-Path $serverDir 'bin/Debug/net8.0/Up321.Server.dll'
+$desktop = Join-Path $PSScriptRoot 'Up321.Desktop/bin/Debug/net8.0/Up321.Desktop.exe'
 $healthUrl = 'http://127.0.0.1:5269/api/health'
 
 function Test-Up321 {
@@ -13,8 +13,12 @@ function Test-Up321 {
     catch { return $false }
 }
 
-dotnet build $solution --nologo
-if ($LASTEXITCODE -ne 0) { throw 'Не удалось собрать Up321.' }
+Push-Location -LiteralPath $PSScriptRoot
+try {
+    dotnet build $solution --nologo
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось собрать Up321.' }
+}
+finally { Pop-Location }
 
 $server = $null
 try {
