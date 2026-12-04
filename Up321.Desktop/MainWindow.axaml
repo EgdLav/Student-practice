@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Up321.Desktop.MainWindow" Title="УП321"
+        Width="1100" Height="640" MinWidth="850" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <StackPanel x:Name="LoginScreen" Width="275" Spacing="6"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="Логин" />
+            <TextBox x:Name="LoginName" AutomationProperties.Name="Логин" MaxLength="80" />
+            <TextBlock Text="Пароль" />
+            <TextBox x:Name="LoginPassword" AutomationProperties.Name="Пароль" MaxLength="200" PasswordChar="●" />
+            <TextBlock x:Name="LoginError" TextWrapping="Wrap" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Button x:Name="LoginButton" Content="Войти" Click="SignInClick" IsDefault="True" />
+                <Button x:Name="StudentButton" Content="Я студент" Click="StudentClick" />
+            </StackPanel>
+        </StackPanel>
+        <Grid x:Name="WorkScreen" RowDefinitions="Auto,*" RowSpacing="10" IsVisible="False">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <StackPanel x:Name="Navigation" Orientation="Horizontal" Spacing="6" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                    <TextBlock x:Name="SessionRole" VerticalAlignment="Center" />
+                    <Button x:Name="LogoutButton" Content="Выйти" Click="LogoutClick" />
+                </StackPanel>
+            </Grid>
+            <ContentControl Grid.Row="1" x:Name="PageHost" HorizontalContentAlignment="Stretch"
+                            VerticalContentAlignment="Stretch" />
+        </Grid>
+    </Grid>
+</Window>
+

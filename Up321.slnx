@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Up321.Contracts/Up321.Contracts.csproj" />
+  <Project Path="Up321.Server/Up321.Server.csproj" />
+  <Project Path="Up321.Desktop/Up321.Desktop.csproj" />
+</Solution>
