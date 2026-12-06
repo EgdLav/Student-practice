@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-  <ItemGroup>
-    <ProjectReference Include="../Up321.Contracts/Up321.Contracts.csproj" />
-    <PackageReference Include="Npgsql" Version="8.0.6" />
-    <Content Update="appsettings.Local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
-  </ItemGroup>
-</Project>
